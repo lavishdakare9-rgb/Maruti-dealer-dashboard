@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maruti Suzuki Dealer Dashboard</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React Libraries to run the application -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <!-- Babel to compile JSX in the browser -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        /* A modern, clean font for the dashboard */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <!-- The root element where the React app will be mounted -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        // --- MOCK DATA (Simulating API Response) ---
+        const mockCustomerLeads = [
+          {
+            id: 1,
+            name: 'Isha Kulkarni',
+            location: 'Rajendra Nagar, Indore',
+            budget: 1200000,
+            vehicleType: 'SUV',
+            purpose: 'Family Getaways',
+            timeframe: '3 months',
+            preferences: { transmission: 'Automatic', mileage: '>18 kmpl' },
+            ctaStatus: { covered: true, calls: 2 },
+            testDriveStatus: 'Done',
+          },
+          {
+            id: 2,
+            name: 'Aditya Shah',
+            location: 'Mulund (West), Mumbai',
+            budget: 800000,
+            vehicleType: 'Hatchback',
+            purpose: 'Urban Commutes',
+            timeframe: 'Immediate',
+            preferences: { transmission: 'Manual', feature: 'Sunroof' },
+            ctaStatus: { covered: false, calls: 0 },
+            testDriveStatus: 'Not Done',
+          },
+          {
+            id: 3,
+            name: 'Krunal Sheladiya',
+            location: 'Mani Nagar, Ahmedabad',
+            budget: 1500000,
+            vehicleType: 'SUV',
+            purpose: 'Off-road Adventures',
+            timeframe: '6 months',
+            preferences: { transmission: 'Automatic', capability: '4x4' },
+            ctaStatus: { covered: true, calls: 1 },
+            testDriveStatus: 'Not Done',
+          },
+          {
+            id: 4,
+            name: 'Haseena B',
+            location: 'Begumpet, Hyderabad',
+            budget: 1800000,
+            vehicleType: 'MUV',
+            purpose: 'Long Drives',
+            timeframe: '3 months',
+            preferences: { seating: '7-seater', comfort: 'Captain Seats' },
+            ctaStatus: { covered: true, calls: 3 },
+            testDriveStatus: 'Done',
+          },
+          {
+            id: 5,
+            name: 'Bharani Arvind',
+            location: 'Kattupakkam, Chennai',
+            budget: 950000,
+            vehicleType: 'Sedan',
+            purpose: 'Urban Commutes',
+            timeframe: 'Immediate',
+            preferences: { transmission: 'Automatic', mileage: '>20 kmpl' },
+            ctaStatus: { covered: false, calls: 0 },
+            testDriveStatus: 'Not Done',
+          },
+        ];
+
+        const marutiCarsData = [
+            // Hatchbacks
+            { name: 'Swift', type: 'Hatchback', price: 650000, mileage: 22, seating: 5, safety: 4, purpose: ['Urban Commutes'], fuelType: 'Petrol', transmission: ['Manual', 'Automatic'], keyFeatures: ['Sporty Design', 'Fun to Drive'] },
+            { name: 'Baleno', type: 'Hatchback', price: 750000, mileage: 23, seating: 5, safety: 4, purpose: ['Urban Commutes', 'Long Drives'], fuelType: 'Petrol', transmission: ['Manual', 'Automatic'], keyFeatures: ['Premium Interior', '360 View Camera'] },
+            { name: 'Wagon R', type: 'Hatchback', price: 550000, mileage: 25, seating: 5, safety: 3, purpose: ['Urban Commutes'], fuelType: 'Petrol / CNG', transmission: ['Manual', 'Automatic'], keyFeatures: ['Spacious Cabin', 'High Fuel Efficiency'] },
+            // Sedans
+            { name: 'Dzire', type: 'Sedan', price: 700000, mileage: 24, seating: 5, safety: 4, purpose: ['Urban Commutes', 'Family Getaways'], fuelType: 'Petrol / CNG', transmission: ['Manual', 'Automatic'], keyFeatures: ['Comfortable Rear Seat', 'Large Boot Space'] },
+            { name: 'Ciaz', type: 'Sedan', price: 950000, mileage: 21, seating: 5, safety: 4, purpose: ['Long Drives', 'Urban Commutes'], fuelType: 'Petrol', transmission: ['Manual', 'Automatic'], keyFeatures: ['Executive Look', 'Spacious Legroom'] },
+            // SUVs
+            { name: 'Brezza', type: 'SUV', price: 900000, mileage: 20, seating: 5, safety: 4, purpose: ['Urban Commutes', 'Family Getaways'], fuelType: 'Petrol', transmission: ['Manual', 'Automatic'], keyFeatures: ['Sunroof', 'High Ground Clearance'] },
+            { name: 'Grand Vitara', type: 'SUV', price: 1100000, mileage: 27, seating: 5, safety: 5, purpose: ['Long Drives', 'Family Getaways', 'Off-road Adventures'], fuelType: 'Hybrid', transmission: ['Manual', 'Automatic'], keyFeatures: ['Panoramic Sunroof', 'All-Wheel Drive Option'] },
+            { name: 'Fronx', type: 'SUV', price: 850000, mileage: 22, seating: 5, safety: 4, purpose: ['Urban Commutes', 'Long Drives'], fuelType: 'Petrol', transmission: ['Manual', 'Automatic'], keyFeatures: ['Coupe-like Design', 'Turbo Engine Option'] },
+            { name: 'Jimny', type: 'SUV', price: 1300000, mileage: 16, seating: 4, safety: 3, purpose: ['Off-road Adventures'], fuelType: 'Petrol', transmission: ['Manual', 'Automatic'], keyFeatures: ['True 4x4 Capability', 'Rugged Build'] },
+            // MUVs
+            { name: 'Ertiga', type: 'MUV', price: 900000, mileage: 20, seating: 7, safety: 3, purpose: ['Family Getaways', 'Long Drives'], fuelType: 'Petrol / CNG', transmission: ['Manual', 'Automatic'], keyFeatures: ['Flexible 7-Seater', 'CNG Option'] },
+            { name: 'XL6', type: 'MUV', price: 1200000, mileage: 20, seating: 6, safety: 4, purpose: ['Family Getaways', 'Long Drives'], fuelType: 'Petrol', transmission: ['Manual', 'Automatic'], keyFeatures: ['Captain Seats', 'Premium Cabin'] },
+            { name: 'Invicto', type: 'MUV', price: 2500000, mileage: 23, seating: 7, safety: 5, purpose: ['Family Getaways', 'Long Drives'], fuelType: 'Hybrid', transmission: ['Automatic'], keyFeatures: ['Luxurious Interior', 'Hybrid Powertrain'] },
+        ];
+
+        // --- Helper Functions ---
+        const formatCurrency = (amount) => {
+          return new Intl.NumberFormat('en-IN', {
+            style: 'currency',
+            currency: 'INR',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0,
+          }).format(amount).replace('₹', '₹ ');
+        };
+
+        // --- AI Recommendation Engine (Rule-based) ---
+        const getAIRecommendations = (lead) => {
+            const { budget, vehicleType, purpose, preferences } = lead;
+            
+            const scoredCars = marutiCarsData.map(car => {
+                let score = 0;
+                const reasons = new Set();
+
+                // 1. Budget Score (up to 40 points)
+                const priceDifference = car.price - budget;
+                if (priceDifference <= 0) {
+                    const budgetScore = 40 * (1 - (Math.abs(priceDifference) / budget));
+                    score += Math.max(25, budgetScore);
+                    reasons.add("Fits well within the budget.");
+                } else if (priceDifference > 0 && priceDifference <= budget * 0.1) {
+                    score += 20;
+                    reasons.add("Slightly over budget but offers great value.");
+                } else {
+                    score += 5;
+                }
+
+                // 2. Vehicle Type Score (up to 30 points)
+                if (car.type === vehicleType) {
+                    score += 30;
+                    reasons.add(`Matches the preferred ${vehicleType} body type.`);
+                }
+
+                // 3. Purpose Score (up to 20 points)
+                if (car.purpose.includes(purpose)) {
+                    score += 20;
+                }
+                if (purpose === 'Family Getaways' && car.seating >= 6) {
+                     reasons.add(`Spacious ${car.seating}-seater ideal for family trips.`);
+                }
+                 if (purpose === 'Urban Commutes' && car.mileage >= 22) {
+                     reasons.add("Excellent fuel efficiency for city driving.");
+                }
+                if (purpose === 'Off-road Adventures' && car.keyFeatures.includes('True 4x4 Capability')) {
+                     reasons.add("Built for tough terrains with true 4x4.");
+                }
+
+                // 4. Preference Score (up to 10 points)
+                if (preferences.transmission && car.transmission.includes(preferences.transmission)) {
+                    score += 10;
+                    reasons.add(`Available in the desired ${preferences.transmission} transmission.`);
+                }
+                
+                if (car.safety >= 4) {
+                    reasons.add(`High safety rating of ${car.safety} stars.`);
+                }
+
+                const matchPercentage = Math.min(95, Math.max(30, Math.round(score)));
+
+                return { ...car, score, matchPercentage, reason: Array.from(reasons).join(' ') };
+            });
+
+            const sortedCars = scoredCars.sort((a, b) => b.score - a.score);
+            
+            return sortedCars.slice(0, 3);
+        };
+
+        // --- AI Sales Insights Generator ---
+        const getSalesInsights = (lead, recommendations) => {
+            let priorityScore = 50;
+            if (lead.timeframe === 'Immediate') priorityScore += 25;
+            if (lead.timeframe === '3 months') priorityScore += 15;
+            if (lead.budget > 1000000) priorityScore += 15;
+            if (lead.ctaStatus.covered) priorityScore -= 10;
+
+            const conversionLikelihood = `${Math.min(95, priorityScore - 10)}%`;
+            
+            const recommendedCar = recommendations[0]?.name || "suitable car";
+
+            const pitchLine = `Hi ${lead.name.split(' ')[0]}, I saw you're looking for a ${lead.vehicleType.toLowerCase()} for ${lead.purpose.toLowerCase()}. The ${recommendedCar} seems like a great fit for your budget and needs, with a ${recommendations[0]?.matchPercentage}% match score.`;
+            
+            const nextBestAction = lead.testDriveStatus === 'Not Done' 
+                ? `Offer a test drive for the ${recommendedCar} at their convenience in ${lead.location.split(',')[0]}. Highlight its ${recommendations[0]?.keyFeatures[0].toLowerCase()}.`
+                : `Follow up on their test drive experience and discuss financing options for the ${recommendedCar}.`;
+
+            return {
+                priorityScore: Math.min(100, priorityScore),
+                conversionLikelihood,
+                pitchLine,
+                nextBestAction,
+            };
+        };
+
+        // --- SVG Icons ---
+        const Icon = ({ type }) => {
+            const icons = {
+                Budget: () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-gray-500" viewBox="0 0 20 20" fill="currentColor"><path d="M8.433 7.418c.158-.103.346-.196.552-.257C10.636 6.848 12 7.506 12 8.798v2.404c0 1.292-1.364 1.95-3.015 1.657-.523-.093-1.002-.27-1.423-.532l-.46-.285-.46-.285a.5.5 0 010-.866l.46-.285.46-.285c.421-.262.9-.44 1.423-.532C10.636 10.048 11 9.49 11 8.798v-1.38c0-.692-.364-1.25-.985-.943-.207.102-.395.195-.552.257z" /><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0 2a10 10 0 100-20 10 10 0 000 20z" clipRule="evenodd" /></svg>,
+                Lifestyle: () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>,
+                Location: () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-gray-500" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" /></svg>,
+                BodyType: () => <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2 text-gray-500" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 2zM10 15.25a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5a.75.75 0 01.75-.75zM4.75 10a.75.75 0 000 1.5h1.5a.75.75 0 000-1.5h-1.5zM13.75 10a.75.75 0 000 1.5h1.5a.75.75 0 000-1.5h-1.5z" /><path fillRule="evenodd" d="M12 10a2 2 0 11-4 0 2 2 0 014 0zM8.396 3.396a2 2 0 10-2.828 2.828 2 2 0 002.828-2.828zM14.434 11.566a2 2 0 10-2.828 2.828 2 2 0 002.828-2.828zM11.566 5.566a2 2 0 102.828-2.828 2 2 0 00-2.828 2.828zM5.566 11.566a2 2 0 102.828 2.828 2 2 0 00-2.828-2.828z" clipRule="evenodd" /></svg>,
+            };
+            return icons[type]();
+        };
+        
+
+        // --- Components ---
+        function Header() {
+          return (
+            <header className="bg-white p-4 shadow-md rounded-lg mb-6">
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-bold text-[#00205B]">Maruti Suzuki Dealer Dashboard</h1>
+                <p className="text-sm text-gray-500">by Team Bad Debts</p>
+              </div>
+            </header>
+          );
+        }
+
+        function CustomerCard({ customer }) {
+          const { name, location, purpose, budget, ctaStatus, testDriveStatus, vehicleType } = customer;
+          
+          return (
+            <div className="bg-white rounded-lg shadow-md p-4 transition-all duration-300 ease-in-out">
+              <div className="flex justify-between items-start">
+                <div>
+                  <h3 className="font-bold text-lg text-[#00205B]">{name}</h3>
+                  <div className="flex items-center text-sm text-gray-600 mt-1">
+                    <Icon type="Location" />
+                    <span>{location}</span>
+                  </div>
+                </div>
+                <div className={`w-3 h-3 rounded-full mt-1 ${testDriveStatus === 'Done' ? 'bg-green-500' : 'bg-red-500'}`} title={`Test Drive: ${testDriveStatus}`}></div>
+              </div>
+              <div className="mt-4 space-y-2 text-sm">
+                <div className="flex items-center bg-gray-50 p-2 rounded-md">
+                  <Icon type="Lifestyle" />
+                  <span className="font-semibold mr-2">Lifestyle:</span>
+                  <span className="text-gray-800">{purpose}</span>
+                </div>
+                <div className="flex items-center bg-gray-50 p-2 rounded-md">
+                  <Icon type="Budget" />
+                  <span className="font-semibold mr-2">Budget:</span>
+                  <span className="text-gray-800">{formatCurrency(budget)}</span>
+                </div>
+                <div className="flex items-center bg-gray-50 p-2 rounded-md">
+                    <Icon type="BodyType" />
+                    <span className="font-semibold mr-2">Body Type:</span>
+                    <span className="text-gray-800">{vehicleType}</span>
+                </div>
+              </div>
+              <div className="mt-4 pt-3 border-t border-gray-200 flex justify-between items-center text-xs">
+                  <div className="font-semibold text-gray-600">CTA Status:</div>
+                  {ctaStatus.covered ? (
+                      <span className="text-green-700 bg-green-100 px-2 py-1 rounded-full">{ctaStatus.calls} call{ctaStatus.calls > 1 ? 's' : ''} completed</span>
+                  ) : (
+                      <span className="text-yellow-700 bg-yellow-100 px-2 py-1 rounded-full">Pending</span>
+                  )}
+              </div>
+            </div>
+          );
+        }
+
+        function RecommendationPanel({ recommendations }) {
+            if (!recommendations || recommendations.length === 0) {
+                return <div className="bg-white rounded-lg shadow-md p-6 text-center text-gray-500">Loading recommendations...</div>
+            }
+
+            return (
+                <div className="bg-white rounded-lg shadow-md p-6">
+                    <h2 className="text-xl font-bold text-[#00205B] mb-4">AI Car Recommendations</h2>
+                    <div className="space-y-4">
+                        {recommendations.map((car, index) => (
+                            <div key={car.name} className={`p-4 rounded-lg transition-all duration-200 border-l-4 ${index === 0 ? 'bg-[#00205B] text-white border-[#E60012]' : 'bg-gray-100 border-gray-300'}`}>
+                                <div className="flex justify-between items-center">
+                                    <span className={`font-bold text-lg ${index === 0 ? 'text-white' : 'text-[#00205B]'}`}>{index + 1}. {car.name}</span>
+                                    <span className={`font-semibold px-3 py-1 rounded-full text-sm ${index === 0 ? 'bg-white text-[#00205B]' : 'bg-[#E60012] text-white'}`}>
+                                        {car.matchPercentage}% Match Score
+                                    </span>
+                                </div>
+                                <div className={`grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-xs ${index === 0 ? 'text-gray-200' : 'text-gray-600'}`}>
+                                    <div className="flex flex-col items-center p-1 rounded bg-black bg-opacity-10"><span className="font-bold">{formatCurrency(car.price)}</span><span className="opacity-80">Price</span></div>
+                                    <div className="flex flex-col items-center p-1 rounded bg-black bg-opacity-10"><span className="font-bold">{car.mileage} kmpl</span><span className="opacity-80">Mileage</span></div>
+                                    <div className="flex flex-col items-center p-1 rounded bg-black bg-opacity-10"><span className="font-bold">{car.fuelType}</span><span className="opacity-80">Fuel</span></div>
+                                    <div className="flex flex-col items-center p-1 rounded bg-black bg-opacity-10"><span className="font-bold">{car.seating} Seater</span><span className="opacity-80">Capacity</span></div>
+                                </div>
+                                <div className="mt-4">
+                                    <h4 className={`text-sm font-semibold ${index === 0 ? 'text-white' : 'text-gray-800'}`}>Why this car?</h4>
+                                    <p className={`text-xs mt-1 italic ${index === 0 ? 'text-gray-300' : 'text-gray-600'}`}>{car.reason || "A strong contender based on your requirements."}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        function ComparisonTable({ recommendations }) {
+            if (!recommendations || recommendations.length === 0) return null;
+            const calculateOnRoad = (price) => formatCurrency(price * 1.15);
+            return (
+                <div className="bg-white rounded-lg shadow-md p-6 overflow-x-auto">
+                    <h2 className="text-xl font-bold text-[#00205B] mb-4">Comparison View</h2>
+                    <table className="w-full text-sm text-left text-gray-600">
+                        <thead className="text-xs text-[#00205B] uppercase bg-gray-50">
+                            <tr>
+                                <th scope="col" className="px-4 py-3">Feature</th>
+                                {recommendations.map(car => <th key={car.name} scope="col" className="px-4 py-3 text-center">{car.name}</th>)}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr className="bg-white border-b"><td className="px-4 py-3 font-semibold">Price (Ex-Showroom)</td>{recommendations.map(car => <td key={car.name} className="px-4 py-3 text-center">{formatCurrency(car.price)}</td>)}</tr>
+                            <tr className="bg-gray-50 border-b"><td className="px-4 py-3 font-semibold">Mileage (kmpl)</td>{recommendations.map(car => <td key={car.name} className="px-4 py-3 text-center">{car.mileage}</td>)}</tr>
+                            <tr className="bg-white border-b"><td className="px-4 py-3 font-semibold">Seating Capacity</td>{recommendations.map(car => <td key={car.name} className="px-4 py-3 text-center">{car.seating}</td>)}</tr>
+                            <tr className="bg-gray-50 border-b"><td className="px-4 py-3 font-semibold">Safety Rating (GNCAP)</td>{recommendations.map(car => <td key={car.name} className="px-4 py-3 text-center">{car.safety} ★</td>)}</tr>
+                            <tr className="bg-white"><td className="px-4 py-3 font-semibold">On-Road Cost (Est.)</td>{recommendations.map(car => <td key={car.name} className="px-4 py-3 text-center font-bold text-[#00205B]">{calculateOnRoad(car.price)}</td>)}</tr>
+                        </tbody>
+                    </table>
+                </div>
+            );
+        }
+
+        function SalesInsights({ insights }) {
+            if (!insights) return null;
+            const { priorityScore, conversionLikelihood, pitchLine, nextBestAction } = insights;
+            const scoreColor = priorityScore > 75 ? 'bg-green-500' : priorityScore > 50 ? 'bg-yellow-500' : 'bg-red-500';
+            return (
+                <div className="bg-white rounded-lg shadow-md p-6">
+                    <h2 className="text-xl font-bold text-[#00205B] mb-4">Sales Insights Panel</h2>
+                    <div className="space-y-4">
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="flex-1 text-center bg-gray-50 p-4 rounded-lg">
+                                <div className="text-sm font-semibold text-gray-500 mb-1">Lead Priority Score</div>
+                                <div className="relative w-full bg-gray-200 rounded-full h-6">
+                                    <div className={`absolute top-0 left-0 h-6 rounded-full transition-all duration-500 ${scoreColor}`} style={{ width: `${priorityScore}%` }}></div>
+                                    <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-black mix-blend-screen">{priorityScore}/100</span>
+                                </div>
+                            </div>
+                            <div className="flex-1 text-center bg-gray-50 p-4 rounded-lg">
+                                <div className="text-sm font-semibold text-gray-500 mb-2">Conversion Likelihood</div>
+                                <div className="text-2xl font-bold text-[#00205B]">{conversionLikelihood}</div>
+                            </div>
+                        </div>
+                        <div>
+                            <h3 className="font-semibold text-gray-700 mb-1">AI-Generated Pitch Line:</h3>
+                            <p className="text-sm text-gray-800 bg-blue-50 border-l-4 border-[#00205B] p-3 rounded-r-lg">"{pitchLine}"</p>
+                        </div>
+                         <div>
+                            <h3 className="font-semibold text-gray-700 mb-1">Next Best Action:</h3>
+                            <p className="text-sm text-gray-800 bg-red-50 border-l-4 border-[#E60012] p-3 rounded-r-lg">{nextBestAction}</p>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- Main App Component ---
+        function App() {
+          const [currentIndex, setCurrentIndex] = useState(0);
+
+          const selectedCustomer = mockCustomerLeads[currentIndex];
+
+          const recommendations = useMemo(() => {
+              if (!selectedCustomer) return [];
+              return getAIRecommendations(selectedCustomer);
+          }, [selectedCustomer]);
+          
+          const salesInsights = useMemo(() => {
+              if (!selectedCustomer || !recommendations) return null;
+              return getSalesInsights(selectedCustomer, recommendations);
+          }, [selectedCustomer, recommendations]);
+
+          const handlePrevious = () => {
+            setCurrentIndex(prev => (prev - 1 + mockCustomerLeads.length) % mockCustomerLeads.length);
+          };
+
+          const handleNext = () => {
+            setCurrentIndex(prev => (prev + 1) % mockCustomerLeads.length);
+          };
+
+          return (
+            <div className="p-4 sm:p-6 lg:p-8">
+              <div className="max-w-7xl mx-auto">
+                <Header />
+                <main className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  <div className="lg:col-span-4 xl:col-span-3">
+                      <div className="flex justify-between items-center mb-4">
+                        <h2 className="text-xl font-bold text-[#00205B]">Customer Profile</h2>
+                        <div className="flex space-x-2">
+                            <button onClick={handlePrevious} className="px-3 py-1 text-sm font-semibold text-[#00205B] bg-white border border-gray-300 rounded-md hover:bg-gray-100 transition-colors">Prev</button>
+                            <button onClick={handleNext} className="px-3 py-1 text-sm font-semibold text-[#00205B] bg-white border border-gray-300 rounded-md hover:bg-gray-100 transition-colors">Next</button>
+                        </div>
+                      </div>
+                      <div className="space-y-4">
+                          {selectedCustomer && <CustomerCard customer={selectedCustomer} />}
+                      </div>
+                  </div>
+                  <div className="lg:col-span-8 xl:col-span-9 space-y-6">
+                      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                        <RecommendationPanel recommendations={recommendations} />
+                        <SalesInsights insights={salesInsights} />
+                      </div>
+                      <ComparisonTable recommendations={recommendations} />
+                  </div>
+                </main>
+                <footer className="text-center text-xs text-gray-400 mt-8">
+                  <p>Maruti Suzuki Dealer Dashboard v1.0. For internal use only.</p>
+                </footer>
+              </div>
+            </div>
+          );
+        }
+
+        // --- Render the App to the DOM ---
+        const container = document.getElementById('root');
+        const root = ReactDOM.createRoot(container);
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
